@@ -1,4 +1,6 @@
 package org.example;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
@@ -9,19 +11,47 @@ public class Main {
                 Priority.ALTA
         );
 
-        System.out.println("Título: " + ticket.getTitle());
-        System.out.println("Descripción: " + ticket.getDescription());
-        System.out.println("Estado: " + ticket.getStatus());
-        System.out.println("Prioridad: " + ticket.getPriority());
+        Ticket secondTicket = new Ticket(
+                "Error al generar reporte",
+                "El reporte de ventas no se descarga.",
+                TicketStatus.ABIERTO,
+                Priority.MEDIA
+        );
 
-        ticket.changePriority(Priority.URGENTE);
-        System.out.println("Prioridad actual: " + ticket.getPriority());
+        TicketManager manager = new TicketManager();
 
-        ticket.startProgress();
-        System.out.println("Estado en progreso: " + ticket.getStatus());
+        manager.addTicket(ticket);
+        manager.addTicket(secondTicket);
 
-        ticket.close();
-        ticket.startProgress();
-        System.out.println("Estado final: " + ticket.getStatus());
+        System.out.println("Total de tickets: " + manager.getTotalTickets());
+        System.out.println("Tickets abiertos: " + manager.countOpenTickets());
+
+        List<Ticket> tickets = new ArrayList<>();
+
+        tickets.add(ticket);
+        tickets.add(secondTicket);
+
+        for (Ticket currentTicket : tickets) {
+            System.out.println("Título: " + currentTicket.getTitle());
+            System.out.println("Estado: " + currentTicket.getStatus());
+            System.out.println("Prioridad: " + currentTicket.getPriority());
+            System.out.println("--------------------");
+        }
+        System.out.println("Tickets abiertos:");
+
+        for (Ticket currentTicket : tickets) {
+            if (currentTicket.getStatus() == TicketStatus.ABIERTO) {
+                System.out.println(currentTicket.getTitle());
+            }
+        }
+
+        Ticket foundTicket = manager.findByTitle("Error al generar reporte");
+
+        if (foundTicket != null) {
+            System.out.println("Ticket encontrado: " + foundTicket.getTitle());
+        } else {
+            System.out.println("Ticket no encontrado");
+        }
+
     }
 }
