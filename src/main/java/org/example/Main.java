@@ -1,17 +1,27 @@
 package org.example;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
+        Ticket ticket = new Ticket(
+                "No puedo iniciar sesión",
+                "El usuario recibe un error al ingresar.",
+                TicketStatus.ABIERTO,
+                Priority.ALTA
+        );
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
-        }
+        System.out.println("Título: " + ticket.getTitle());
+        System.out.println("Descripción: " + ticket.getDescription());
+        System.out.println("Estado: " + ticket.getStatus());
+        System.out.println("Prioridad: " + ticket.getPriority());
+
+        ticket.changePriority(Priority.URGENTE);
+        System.out.println("Prioridad actual: " + ticket.getPriority());
+
+        ticket.startProgress();
+        System.out.println("Estado en progreso: " + ticket.getStatus());
+
+        ticket.close();
+        ticket.startProgress();
+        System.out.println("Estado final: " + ticket.getStatus());
     }
 }
