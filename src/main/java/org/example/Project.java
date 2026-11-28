@@ -1,11 +1,9 @@
 package org.example;
 
-import java.util.ArrayList;
-import java.util.List;
 
 public class Project {
     private String name;
-    private List<Task> tasks = new ArrayList<>();
+    private TaskManager taskManager = new TaskManager();
 
     public Project(String name) {
         this.name = name;
@@ -15,11 +13,15 @@ public class Project {
         return name;
     }
 
-    public void addTask(Task task) {
-        tasks.add(task);
+    public boolean addTask(Task task) {
+        return taskManager.addTask(task);
     }
 
     public int getTotalTasks() {
-        return tasks.size();
+        return taskManager.getTotalTasks();
+    }
+
+    public TaskManager getTaskManager() {
+        return taskManager;
     }
 }

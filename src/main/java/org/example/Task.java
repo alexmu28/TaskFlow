@@ -8,8 +8,11 @@ public class Task {
     private Priority priority;
     private User assignee;
     private LocalDate dueDate;
+    private String id;
 
-    public Task(String title, String description, TaskStatus status, Priority priority) {
+
+    public Task(String id, String title, String description, TaskStatus status, Priority priority) {
+        this.id = id;
         this.title = title;
         this.description = description;
         this.status = status;
@@ -36,6 +39,15 @@ public class Task {
 
     public LocalDate getDueDate() {
         return dueDate;
+    }
+
+    public void changeTitle(String newTitle) {
+        if (newTitle == null || newTitle.isBlank()) {
+            System.out.println("El título no puede estar vacío.");
+            return;
+        }
+
+        this.title = newTitle;
     }
 
     public void changePriority(Priority newPriority) {
@@ -67,6 +79,10 @@ public class Task {
 
     public Priority getPriority() {
         return priority;
+    }
+
+    public String getId() {
+        return id;
     }
 }
 
