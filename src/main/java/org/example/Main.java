@@ -1,56 +1,50 @@
 package org.example;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDate;
 
 public class Main {
     public static void main(String[] args) {
-        Ticket ticket = new Ticket(
+        Task task = new Task(
                 "No puedo iniciar sesión",
                 "El usuario recibe un error al ingresar.",
-                TicketStatus.ABIERTO,
+                TaskStatus.ABIERTO,
                 Priority.ALTA
         );
 
-        Ticket secondTicket = new Ticket(
+        Task secondTask = new Task(
                 "Error al generar reporte",
                 "El reporte de ventas no se descarga.",
-                TicketStatus.ABIERTO,
+                TaskStatus.ABIERTO,
                 Priority.MEDIA
         );
 
-        TicketManager manager = new TicketManager();
+        Project project = new Project("Desarrollo de TaskFlow");
 
-        manager.addTicket(ticket);
-        manager.addTicket(secondTicket);
+        project.addTask(task);
+        project.addTask(secondTask);
+        task.setDueDate(LocalDate.of(2026, 12, 15));
 
-        System.out.println("Total de tickets: " + manager.getTotalTickets());
-        System.out.println("Tickets abiertos: " + manager.countOpenTickets());
+        System.out.println("Proyecto: " + project.getName());
+        System.out.println("Fecha límite: " + task.getDueDate());
+        System.out.println("¿Tarea vencida? " + task.isOverdue());
+        System.out.println("Tareas del proyecto: " + project.getTotalTasks());
 
-        List<Ticket> tickets = new ArrayList<>();
+        User user = new User("Alexis");
 
-        tickets.add(ticket);
-        tickets.add(secondTicket);
+        user.addProject(project);
+        task.assignTo(user);
 
-        for (Ticket currentTicket : tickets) {
-            System.out.println("Título: " + currentTicket.getTitle());
-            System.out.println("Estado: " + currentTicket.getStatus());
-            System.out.println("Prioridad: " + currentTicket.getPriority());
-            System.out.println("--------------------");
-        }
-        System.out.println("Tickets abiertos:");
+        Project secondProject = new Project("Página web");
+        user.addProject(secondProject);
 
-        for (Ticket currentTicket : tickets) {
-            if (currentTicket.getStatus() == TicketStatus.ABIERTO) {
-                System.out.println(currentTicket.getTitle());
-            }
-        }
+        System.out.println("Usuario: " + user.getName());
+        System.out.println("Proyectos del usuario: " + user.getTotalProjects());
 
-        Ticket foundTicket = manager.findByTitle("Error al generar reporte");
+        System.out.println("Responsable de la tarea: " + task.getAssignee().getName());
 
-        if (foundTicket != null) {
-            System.out.println("Ticket encontrado: " + foundTicket.getTitle());
+        if (secondTask.getAssignee() != null) {
+            System.out.println("Responsable: " + secondTask.getAssignee().getName());
         } else {
-            System.out.println("Ticket no encontrado");
+            System.out.println("La segunda tarea aún no tiene responsable.");
         }
 
     }

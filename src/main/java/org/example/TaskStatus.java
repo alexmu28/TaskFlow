@@ -1,6 +1,6 @@
 package org.example;
 
-public enum TicketStatus {
+public enum TaskStatus {
     ABIERTO,
     EN_PROGRESO,
     CERRADO
