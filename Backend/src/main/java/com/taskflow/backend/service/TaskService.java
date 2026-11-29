@@ -1,48 +1,48 @@
 package com.taskflow.backend.service;
 
 import com.taskflow.backend.model.Task;
+import com.taskflow.backend.repository.TaskRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Service
 public class TaskService {
-    private long nextId = 3;
 
-    private final List<Task> tasks = new ArrayList<>(
-            List.of(
-                    new Task(1L, "Diseñar pantalla de inicio"),
-                    new Task(2L, "Crear API de tareas")
-            )
-    );
+    private final TaskRepository taskRepository;
 
-    public synchronized Task createTask(String title) {
-        Task task = new Task(nextId++, title);
-        tasks.add(task);
-        return task;
+    public TaskService(TaskRepository taskRepository) {
+        this.taskRepository = taskRepository;
     }
 
     public List<Task> getTasks() {
-        return List.copyOf(tasks);
+        return taskRepository.findAll();
     }
 
     public Optional<Task> findById(Long id) {
-        return tasks.stream()
-                .filter(task -> task.getId().equals(id))
-                .findFirst();
+        return taskRepository.findById(id);
     }
 
-    public synchronized Optional<Task> updateTitle(Long id, String title) {
-        for (int i = 0; i < tasks.size(); i++) {
-            if (tasks.get(i).getId().equals(id)) {
-                Task updatedTask = new Task(id, title);
-                tasks.set(i, updatedTask);
-                return Optional.of(updatedTask);
-            }
+    public Task createTask(String title) {
+        Task task = new Task(null, title);
+        return taskRepository.save(task);
+    }
+
+    public Optional<Task> updateTitle(Long id, String title) {
+        return taskRepository.findById(id)
+                .map(existingTask -> {
+                    Task updatedTask = new Task(existingTask.getId(), title);
+                    return taskRepository.save(updatedTask);
+                });
+    }
+
+    public boolean deleteById(Long id) {
+        if (!taskRepository.existsById(id)) {
+            return false;
         }
 
-        return Optional.empty();
+        taskRepository.deleteById(id);
+        return true;
     }
 }
