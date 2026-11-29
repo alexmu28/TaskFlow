@@ -30,6 +30,17 @@ public class TaskController {
         this.taskService = taskService;
     }
 
+    public record AssignUserRequest(Long userId) {
+    }
+
+    @PatchMapping("/{id}/assignee")
+    public Task assignUser(@PathVariable Long id, @RequestBody AssignUserRequest request) {
+        if (request.userId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del usuario es obligatorio");
+        }
+        return taskService.assignUser(id, request.userId());
+    }
+
     @GetMapping
     public List<Task> getTasks() {
         return taskService.getTasks();
