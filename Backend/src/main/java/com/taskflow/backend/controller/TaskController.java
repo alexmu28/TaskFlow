@@ -13,6 +13,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import com.taskflow.backend.model.TaskStatus;
+import org.springframework.web.bind.annotation.PatchMapping;
+import com.taskflow.backend.model.TaskPriority;
+import java.time.LocalDate;
 
 import java.util.List;
 
@@ -31,7 +35,7 @@ public class TaskController {
         return taskService.getTasks();
     }
 
-    public record CreateTaskRequest(String title) {
+    public record CreateTaskRequest(String title, String description) {
     }
 
     @PostMapping
@@ -43,7 +47,7 @@ public class TaskController {
             );
         }
 
-        return taskService.createTask(request.title());
+        return taskService.createTask(request.title(), request.description());
     }
 
     @GetMapping("/{id}")
@@ -84,5 +88,71 @@ public class TaskController {
         }
 
         return ResponseEntity.noContent().build();
+    }
+
+    public record UpdateStatusRequest(TaskStatus status) {
+    }
+
+    @PatchMapping("/{id}/status")
+    public Task updateStatus(
+            @PathVariable Long id,
+            @RequestBody UpdateStatusRequest request
+    ) {
+        if (request.status() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "El estado es obligatorio"
+            );
+        }
+
+        return taskService.updateStatus(id, request.status())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Tarea no encontrada"
+                ));
+    }
+
+    public record UpdatePriorityRequest(TaskPriority priority) {
+    }
+
+    @PatchMapping("/{id}/priority")
+    public Task updatePriority(
+            @PathVariable Long id,
+            @RequestBody UpdatePriorityRequest request
+    ) {
+        if (request.priority() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La prioridad es obligatoria"
+            );
+        }
+
+        return taskService.updatePriority(id, request.priority())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Tarea no encontrada"
+                ));
+    }
+
+    public record UpdateDueDateRequest(LocalDate dueDate) {
+    }
+
+    @PatchMapping("/{id}/due-date")
+    public Task updateDueDate(
+            @PathVariable Long id,
+            @RequestBody UpdateDueDateRequest request
+    ) {
+        if (request.dueDate() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "La fecha límite es obligatoria"
+            );
+        }
+
+        return taskService.updateDueDate(id, request.dueDate())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Tarea no encontrada"
+                ));
     }
 }
