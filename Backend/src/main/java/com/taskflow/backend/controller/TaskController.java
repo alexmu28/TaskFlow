@@ -33,6 +33,17 @@ public class TaskController {
     public record AssignUserRequest(Long userId) {
     }
 
+    public record AssignProjectRequest(Long projectId) {
+    }
+
+    @PatchMapping("/{id}/project")
+    public Task assignProject(@PathVariable Long id, @RequestBody AssignProjectRequest request) {
+        if (request.projectId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El ID del proyecto es obligatorio");
+        }
+        return taskService.assignProject(id, request.projectId());
+    }
+
     @PatchMapping("/{id}/assignee")
     public Task assignUser(@PathVariable Long id, @RequestBody AssignUserRequest request) {
         if (request.userId() == null) {

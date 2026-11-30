@@ -1,8 +1,10 @@
 package com.taskflow.backend.service;
 
 import com.taskflow.backend.model.Task;
+import com.taskflow.backend.model.Project;
 import com.taskflow.backend.model.User;
 import com.taskflow.backend.repository.TaskRepository;
+import com.taskflow.backend.repository.ProjectRepository;
 import com.taskflow.backend.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,10 +21,21 @@ public class TaskService {
 
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
+    private final ProjectRepository projectRepository;
 
-    public TaskService(TaskRepository taskRepository, UserRepository userRepository) {
+    public TaskService(TaskRepository taskRepository, UserRepository userRepository, ProjectRepository projectRepository) {
         this.taskRepository = taskRepository;
         this.userRepository = userRepository;
+        this.projectRepository = projectRepository;
+    }
+
+    public Task assignProject(Long taskId, Long projectId) {
+        Task task = taskRepository.findById(taskId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarea no encontrada"));
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Proyecto no encontrado"));
+        task.setProject(project);
+        return taskRepository.save(task);
     }
 
     public Task assignUser(Long taskId, Long userId) {

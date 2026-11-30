@@ -1,0 +1,25 @@
+package com.taskflow.backend.service;
+
+import com.taskflow.backend.model.Project;
+import com.taskflow.backend.repository.ProjectRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class ProjectService {
+
+    private final ProjectRepository projectRepository;
+
+    public ProjectService(ProjectRepository projectRepository) {
+        this.projectRepository = projectRepository;
+    }
+
+    public Project createProject(String name) {
+        return projectRepository.save(new Project(name));
+    }
+
+    public List<Project> getProjects() {
+        return projectRepository.findAll();
+    }
+}
