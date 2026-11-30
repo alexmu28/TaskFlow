@@ -17,11 +17,14 @@ import com.taskflow.backend.model.TaskStatus;
 import org.springframework.web.bind.annotation.PatchMapping;
 import com.taskflow.backend.model.TaskPriority;
 import java.time.LocalDate;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/tasks")
+@CrossOrigin(origins = "http://localhost:5173")
+
 public class TaskController {
 
     private final TaskService taskService;
