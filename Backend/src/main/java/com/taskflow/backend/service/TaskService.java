@@ -100,4 +100,14 @@ public class TaskService {
                     return taskRepository.save(task);
                 });
     }
+
+    public List<Task> getTasksByProject(Long projectId) {
+        if (!projectRepository.existsById(projectId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Proyecto no encontrado"
+            );
+        }
+
+        return taskRepository.findByProjectId(projectId);
+    }
 }

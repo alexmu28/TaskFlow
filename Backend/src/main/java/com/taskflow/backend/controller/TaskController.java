@@ -177,4 +177,9 @@ public class TaskController {
                         "Tarea no encontrada"
                 ));
     }
+
+    @GetMapping("/by-project/{projectId}")
+    public List<Task> getTasksByProject(@PathVariable Long projectId) {
+        return taskService.getTasksByProject(projectId);
+    }
 }
