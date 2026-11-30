@@ -119,12 +119,32 @@ function App() {
 
 
   return (
+  <div className="app-layout">
+    <aside className="sidebar">
+      <h2>TaskFlow</h2>
+
+      <nav>
+        <p>Dashboard</p>
+        <p>Proyectos</p>
+        <p>Tareas</p>
+      </nav>
+    </aside>
+
     <main>
       <h1>TaskFlow</h1>
       <p>Organiza tus proyectos y tareas en un solo lugar.</p>
 
-      <p>Total de tareas: {totalTasks}</p>
-      <p>Tareas completadas: {completedTasks}</p>
+      <div className="stats">
+        <div className="stat-card">
+          <span>Total de tareas</span>
+          <strong>{totalTasks}</strong>
+        </div>
+
+        <div className="stat-card">
+          <span>Tareas completadas</span>
+          <strong>{completedTasks}</strong>
+        </div>
+      </div>
       
       <h2>Tareas guardadas en TaskFlow</h2>
 
@@ -142,7 +162,18 @@ function App() {
       <div className="board">
         {columns.map((column) => (
           <section key={column.status}>
-            <h3>{column.title}</h3>
+            <h3>
+              {column.title}{" "}
+              <span className="column-count">
+                {
+                  apiTasks.filter((task) =>
+                    column.status === "PROGRAMADA"
+                      ? task.status === "PROGRAMADA" || task.status === null
+                      : task.status === column.status
+                  ).length
+                }
+              </span>
+            </h3>
 
             <ul>
               {apiTasks
@@ -152,7 +183,7 @@ function App() {
                     : task.status === column.status
                 )
                 .map((task) => (
-                  <li key={task.id}>
+                  <li key={task.id} className="task-card">
                     <select
                       aria-label={`Estado de ${task.title}`}
                       value={task.status ?? ""}
@@ -178,6 +209,7 @@ function App() {
         ))}
       </div>
     </main>
+   </div>
   );
 }
 
