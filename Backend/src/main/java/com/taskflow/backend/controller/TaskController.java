@@ -60,7 +60,7 @@ public class TaskController {
         return taskService.getTasks();
     }
 
-    public record CreateTaskRequest(String title, String description) {
+    public record CreateTaskRequest(String title, String description, Long projectId) {
     }
 
     @PostMapping
@@ -72,7 +72,11 @@ public class TaskController {
             );
         }
 
-        return taskService.createTask(request.title(), request.description());
+        return taskService.createTask(
+                request.title(),
+                request.description(),
+                request.projectId()
+        );
     }
 
     @GetMapping("/{id}")

@@ -55,8 +55,17 @@ public class TaskService {
         return taskRepository.findById(id);
     }
 
-    public Task createTask(String title, String description) {
+    public Task createTask(String title, String description, Long projectId) {
         Task task = new Task(title, description);
+
+        if (projectId != null) {
+            Project project = projectRepository.findById(projectId)
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Proyecto no encontrado"
+                    ));
+            task.setProject(project);
+        }
+
         return taskRepository.save(task);
     }
 

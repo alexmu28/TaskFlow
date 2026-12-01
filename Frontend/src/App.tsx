@@ -7,51 +7,88 @@ type ApiTask = {
   status: "PROGRAMADA" | "EN_PROGRESO" | "EN_REVISION" | "COMPLETADA" | null;
 };
 
+type ApiProject = {
+  id: number;
+  name: string;
+};
+
 function App() {
   const [apiTasks, setApiTasks] = useState<ApiTask[]>([]);
   const [apiError, setApiError] = useState("");
   const [apiTitle, setApiTitle] = useState("");
+  const [projects, setProjects] = useState<ApiProject[]>([]);
+const [selectedProject, setSelectedProject] = useState("");
 
   useEffect(() => {
-      fetch("http://localhost:8080/api/tasks")
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error("No se pudieron consultar las tareas");
-          }
-          return response.json();
-        })
-        .then((data: ApiTask[]) => setApiTasks(data))
-        .catch(() => setApiError("No se pudo conectar con el backend."));
-  }, []);
+  const controller = new AbortController();
+
+  const url = selectedProject
+    ? `http://localhost:8080/api/tasks/by-project/${selectedProject}`
+    : "http://localhost:8080/api/tasks";
+
+  fetch(url, { signal: controller.signal })
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("No se pudieron consultar las tareas");
+      }
+      return response.json();
+    })
+    .then((data: ApiTask[]) => {
+      setApiTasks(data);
+      setApiError("");
+    })
+    .catch((error: Error) => {
+      if (error.name !== "AbortError") {
+        setApiError("No se pudieron cargar las tareas.");
+      }
+    });
+
+  return () => controller.abort();
+}, [selectedProject]);
+
+  useEffect(() => {
+  fetch("http://localhost:8080/api/projects")
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("No se pudieron consultar los proyectos");
+      }
+      return response.json();
+    })
+    .then((data: ApiProject[]) => setProjects(data))
+    .catch(() => setApiError("No se pudieron cargar los proyectos."));
+}, []);
 
 
   async function addApiTask() {
-  const title = apiTitle.trim();
+    const title = apiTitle.trim();
 
-  if (!title) {
-    return;
-  }
-
-  try {
-      const response = await fetch("http://localhost:8080/api/tasks", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ title }),
-      });
-
-      if (!response.ok) {
-        throw new Error("No se pudo crear la tarea");
-      }
-
-      const createdTask: ApiTask = await response.json();
-      setApiTasks((currentTasks) => [...currentTasks, createdTask]);
-      setApiTitle("");
-      setApiError("");
-    } catch {
-      setApiError("No se pudo crear la tarea.");
+    if (!title) {
+      return;
     }
+
+    try {
+        const response = await fetch("http://localhost:8080/api/tasks", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            title,
+            projectId: selectedProject ? Number(selectedProject) : null,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error("No se pudo crear la tarea");
+        }
+
+        const createdTask: ApiTask = await response.json();
+        setApiTasks((currentTasks) => [...currentTasks, createdTask]);
+        setApiTitle("");
+        setApiError("");
+      } catch {
+        setApiError("No se pudo crear la tarea.");
+      }
   }
 
   async function deleteApiTask(id: number) {
@@ -148,6 +185,21 @@ function App() {
       
       <h2>Tareas guardadas en TaskFlow</h2>
 
+      <label>
+        Proyecto:{" "}
+        <select
+          value={selectedProject}
+          onChange={(event) => setSelectedProject(event.target.value)}
+        >
+          <option value="">Todos los proyectos</option>
+          {projects.map((project) => (
+            <option key={project.id} value={project.id}>
+              {project.name}
+            </option>
+          ))}
+        </select>
+      </label>
+
       <input
         type="text"
         placeholder="Nueva tarea para TaskFlow"
@@ -155,7 +207,9 @@ function App() {
         onChange={(event) => setApiTitle(event.target.value)}
       />
 
-      <button onClick={addApiTask}>Guardar tarea</button>
+      <button onClick={addApiTask}>
+        Guardar tarea
+      </button>
 
       {apiError && <p>{apiError}</p>}
 
