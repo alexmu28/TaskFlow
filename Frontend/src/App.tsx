@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./App.css";
+import { Link, Route, Routes, useLocation } from "react-router";
 
 type ApiTask = {
   id: number;
@@ -17,7 +18,11 @@ function App() {
   const [apiError, setApiError] = useState("");
   const [apiTitle, setApiTitle] = useState("");
   const [projects, setProjects] = useState<ApiProject[]>([]);
-const [selectedProject, setSelectedProject] = useState("");
+  const [selectedProject, setSelectedProject] = useState("");
+  const [projectName, setProjectName] = useState("");
+  const location = useLocation();
+const [dashboardTasks, setDashboardTasks] = useState<ApiTask[]>([]);
+const [dashboardError, setDashboardError] = useState("");
 
   useEffect(() => {
   const controller = new AbortController();
@@ -155,18 +160,80 @@ const [selectedProject, setSelectedProject] = useState("");
   ] as const;
 
 
+  async function addProject() {
+    const name = projectName.trim();
+
+    if (!name) {
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:8080/api/projects", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name }),
+      });
+
+      if (!response.ok) {
+        throw new Error("No se pudo crear el proyecto");
+      }
+
+      const createdProject: ApiProject = await response.json();
+
+      setProjects((currentProjects) => [...currentProjects, createdProject]);
+      setSelectedProject(String(createdProject.id));
+      setProjectName("");
+      setApiError("");
+    } catch {
+      setApiError("No se pudo crear el proyecto.");
+    }
+  }
+
+  useEffect(() => {
+    if (location.pathname !== "/") {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    fetch("http://localhost:8080/api/tasks", { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("No se pudieron consultar las tareas");
+        }
+        return response.json();
+      })
+      .then((data: ApiTask[]) => {
+        setDashboardTasks(data);
+        setDashboardError("");
+      })
+      .catch((error: Error) => {
+        if (error.name !== "AbortError") {
+          setDashboardError("No se pudieron cargar los datos del Dashboard.");
+        }
+      });
+
+    return () => controller.abort();
+  }, [location.pathname]);
+
   return (
   <div className="app-layout">
     <aside className="sidebar">
       <h2>TaskFlow</h2>
 
       <nav>
-        <p>Dashboard</p>
-        <p>Proyectos</p>
-        <p>Tareas</p>
+        <p><Link to="/">Dashboard</Link></p>
+        <p><Link to="/proyectos">Proyectos</Link></p>
+        <p><Link to="/tareas">Tareas</Link></p>
       </nav>
     </aside>
 
+    <Routes>
+  <Route
+    path="/tareas"
+    element={
     <main>
       <h1>TaskFlow</h1>
       <p>Organiza tus proyectos y tareas en un solo lugar.</p>
@@ -263,6 +330,66 @@ const [selectedProject, setSelectedProject] = useState("");
         ))}
       </div>
     </main>
+    }
+  />
+
+  <Route
+    path="/proyectos"
+    element={
+      <main>
+        <h1>Proyectos</h1>
+        <div>
+          <input
+            type="text"
+            placeholder="Nombre del proyecto"
+            value={projectName}
+            onChange={(event) => setProjectName(event.target.value)}
+          />
+          <button onClick={addProject}>Crear proyecto</button>
+        </div>
+        {apiError && <p>{apiError}</p>}
+        <ul>
+          {projects.map((project) => (
+            <li key={project.id}>{project.name}</li>
+          ))}
+        </ul>
+      </main>
+    }
+  />
+
+  <Route
+    path="/"
+    element={
+      <main>
+        <h1>Dashboard</h1>
+        <p>Resumen de tus tareas y proyectos.</p>
+        {dashboardError && <p>{dashboardError}</p>}
+        <div className="stats">
+          <div className="stat-card">
+            <span>Total de tareas</span>
+            <strong>{dashboardTasks.length}</strong>
+          </div>
+          <div className="stat-card">
+            <span>Tareas completadas</span>
+            <strong>{dashboardTasks.filter((task) => task.status === "COMPLETADA").length}</strong>
+          </div>
+        </div>
+        <h2>Tareas por estado</h2>
+        <ul>
+          {columns.map((column) => {
+            const count = dashboardTasks.filter((task) =>
+              column.status === "PROGRAMADA"
+                ? task.status === "PROGRAMADA" || task.status === null
+                : task.status === column.status
+            ).length;
+
+            return <li key={column.status}>{column.title}: {count}</li>;
+          })}
+        </ul>
+      </main>
+    }
+  />
+</Routes>
    </div>
   );
 }
