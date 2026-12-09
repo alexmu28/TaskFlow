@@ -6,6 +6,7 @@ type ApiTask = {
   id: number;
   title: string;
   status: "PROGRAMADA" | "EN_PROGRESO" | "EN_REVISION" | "COMPLETADA" | null;
+  priority: "BAJA" | "MEDIA" | "ALTA" | null;
 };
 
 type ApiProject = {
@@ -145,6 +146,33 @@ const [dashboardError, setDashboardError] = useState("");
       setApiError("No se pudo cambiar el estado de la tarea.");
     }
   }
+
+  async function changeTaskPriority(task: ApiTask, priority: NonNullable<ApiTask["priority"]>) {
+    try {
+      const response = await fetch(`http://localhost:8080/api/tasks/${task.id}/priority`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ priority }),
+      });
+      if (!response.ok) throw new Error("No se pudo cambiar la prioridad");
+      const updatedTask: ApiTask = await response.json();
+      setApiTasks((currentTasks) =>
+        currentTasks.map((currentTask) =>
+          currentTask.id === updatedTask.id ? updatedTask : currentTask
+        )
+      );
+      setApiError("");
+    } catch {
+      setApiError("No se pudo cambiar la prioridad de la tarea.");
+    }
+  }
+
+  const completionPercentage = dashboardTasks.length
+    ? Math.round(
+        (dashboardTasks.filter((task) => task.status === "COMPLETADA").length /
+          dashboardTasks.length) * 100
+      )
+    : 0;
 
   const totalTasks = apiTasks.length;
 
@@ -320,6 +348,18 @@ const [dashboardError, setDashboardError] = useState("");
                       ))}
                     </select>
                     {task.title}
+                    <select
+                      aria-label={`Prioridad de ${task.title}`}
+                      value={task.priority ?? ""}
+                      onChange={(event) =>
+                        changeTaskPriority(task, event.target.value as NonNullable<ApiTask["priority"]>)
+                      }
+                    >
+                      <option value="" disabled>Sin prioridad</option>
+                      <option value="ALTA">Alta</option>
+                      <option value="MEDIA">Media</option>
+                      <option value="BAJA">Baja</option>
+                    </select>
                     <button onClick={() => deleteApiTask(task.id)}>
                       Eliminar
                     </button>
@@ -373,9 +413,13 @@ const [dashboardError, setDashboardError] = useState("");
             <span>Tareas completadas</span>
             <strong>{dashboardTasks.filter((task) => task.status === "COMPLETADA").length}</strong>
           </div>
+          <div className="stat-card">
+            <span>Progreso general</span>
+            <strong>{completionPercentage}%</strong>
+          </div>
         </div>
         <h2>Tareas por estado</h2>
-        <ul>
+        <div className="status-chart">
           {columns.map((column) => {
             const count = dashboardTasks.filter((task) =>
               column.status === "PROGRAMADA"
@@ -383,9 +427,50 @@ const [dashboardError, setDashboardError] = useState("");
                 : task.status === column.status
             ).length;
 
-            return <li key={column.status}>{column.title}: {count}</li>;
+            const percentage = dashboardTasks.length
+              ? (count / dashboardTasks.length) * 100
+              : 0;
+
+            return (
+              <div className="chart-row" key={column.status}>
+                <span>{column.title}</span>
+                <div className="chart-track" aria-hidden="true">
+                  <div className="chart-bar" style={{ width: `${percentage}%` }} />
+                </div>
+                <strong>{count}</strong>
+              </div>
+            );
           })}
-        </ul>
+        </div>
+        <h2>Tareas por prioridad</h2>
+        <div className="status-chart">
+          {([
+            { value: "ALTA", title: "Alta" },
+            { value: "MEDIA", title: "Media" },
+            { value: "BAJA", title: "Baja" },
+            { value: null, title: "Sin prioridad" },
+          ] as const).map((priority) => {
+            const count = dashboardTasks.filter(
+              (task) => task.priority === priority.value
+            ).length;
+            const percentage = dashboardTasks.length
+              ? (count / dashboardTasks.length) * 100
+              : 0;
+
+            return (
+              <div className="chart-row" key={priority.title}>
+                <span>{priority.title}</span>
+                <div className="chart-track" aria-hidden="true">
+                  <div
+                    className={`chart-bar priority-${priority.value ?? "NONE"}`}
+                    style={{ width: `${percentage}%` }}
+                  />
+                </div>
+                <strong>{count}</strong>
+              </div>
+            );
+          })}
+        </div>
       </main>
     }
   />

@@ -162,3 +162,34 @@ button:hover {
 .task-card button:hover {
   background: #fecaca;
 }
+
+.status-chart {
+  max-width: 600px;
+  margin-top: 20px;
+}
+
+.chart-row {
+  display: grid;
+  grid-template-columns: minmax(100px, 120px) minmax(0, 1fr) 30px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.chart-track {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #e2e8f0;
+}
+
+.chart-bar {
+  height: 100%;
+  border-radius: 8px;
+  background: #2563eb;
+}
+
+.priority-ALTA { background: #e11d48; }
+.priority-MEDIA { background: #f59e0b; }
+.priority-BAJA { background: #10b981; }
+.priority-NONE { background: #94a3b8; }
