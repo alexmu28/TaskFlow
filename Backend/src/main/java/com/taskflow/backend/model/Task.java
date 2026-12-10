@@ -8,7 +8,11 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import java.time.LocalDate;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 public class Task {
@@ -32,6 +36,14 @@ public class Task {
     @ManyToOne
     @JoinColumn(name = "assignee_id")
     private User assignee;
+
+    @ManyToMany
+    @JoinTable(
+            name = "task_assignees",
+            joinColumns = @JoinColumn(name = "task_id"),
+            inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    private Set<User> assignees = new LinkedHashSet<>();
 
     @ManyToOne
     @JoinColumn(name = "project_id")
@@ -91,6 +103,10 @@ public class Task {
 
     public User getAssignee() {
         return assignee;
+    }
+
+    public Set<User> getAssignees() {
+        return assignees;
     }
 
     public void setAssignee(User assignee) {

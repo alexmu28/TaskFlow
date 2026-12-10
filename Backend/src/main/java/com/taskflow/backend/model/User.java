@@ -1,6 +1,8 @@
 package com.taskflow.backend.model;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -16,11 +18,15 @@ public class User {
 
     private String name;
 
+    @Enumerated(EnumType.STRING)
+    private UserRole role;
+
     protected User() {
     }
 
     public User(String name) {
         this.name = name;
+        this.role = UserRole.USUARIO;
     }
 
     public Long getId() {
@@ -29,5 +35,13 @@ public class User {
 
     public String getName() {
         return name;
+    }
+
+    public UserRole getRole() {
+        return role;
+    }
+
+    public void setRole(UserRole role) {
+        this.role = role;
     }
 }

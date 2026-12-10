@@ -9,6 +9,7 @@ import com.taskflow.backend.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import com.taskflow.backend.model.TaskStatus;
 import com.taskflow.backend.model.TaskPriority;
 import java.time.LocalDate;
@@ -38,12 +39,30 @@ public class TaskService {
         return taskRepository.save(task);
     }
 
+    @Transactional
     public Task assignUser(Long taskId, Long userId) {
         Task task = taskRepository.findById(taskId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarea no encontrada"));
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+        if (task.getAssignees().stream().noneMatch(existing -> existing.getId().equals(userId))) {
+            task.getAssignees().add(user);
+        }
         task.setAssignee(user);
+        return taskRepository.save(task);
+    }
+
+    @Transactional
+    public Task removeAssignee(Long taskId, Long userId) {
+        Task task = taskRepository.findById(taskId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarea no encontrada"));
+        if (!userRepository.existsById(userId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado");
+        }
+        task.getAssignees().removeIf(user -> user.getId().equals(userId));
+        if (task.getAssignee() != null && task.getAssignee().getId().equals(userId)) {
+            task.setAssignee(task.getAssignees().stream().findFirst().orElse(null));
+        }
         return taskRepository.save(task);
     }
 

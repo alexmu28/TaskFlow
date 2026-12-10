@@ -55,6 +55,11 @@ public class TaskController {
         return taskService.assignUser(id, request.userId());
     }
 
+    @DeleteMapping("/{id}/assignees/{userId}")
+    public Task removeAssignee(@PathVariable Long id, @PathVariable Long userId) {
+        return taskService.removeAssignee(id, userId);
+    }
+
     @GetMapping
     public List<Task> getTasks() {
         return taskService.getTasks();
